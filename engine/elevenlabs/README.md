@@ -1,0 +1,23 @@
+# Voix ElevenLabs (offre gratuite)
+
+- Voix : « Hugo – Punchy French Creator » (voice_id 3Tp5mYhT9wrfnry9pzvV), modèle eleven_v4, 1 prise par vidéo.
+- Texte envoyé = les `say` des scènes + phrase de fin (CTA), une scène par ligne ; « Math Squads point com ».
+- Crédits : 10 000 / mois (≈ 1 crédit par caractère, ~450 par vidéo). Recharge le 31 de chaque mois vers 9 h.
+- Offre gratuite : max ~3 voix lancées à la fois (sinon échec, non facturé) → lancer par groupes de 3, attendre ~1 min.
+- Le serveur de travail ne peut PAS télécharger les MP3 (ElevenLabs bloqué) : l'utilisateur télécharge les MP3
+  et les envoie dans le chat. On les identifie par leur durée / leur texte.
+- Mention obligatoire dans la légende : « 🎙️ Voix : elevenlabs.io ».
+
+## Chaîne de montage
+1. `align.py` : découpe la voix en scènes (pauses + proportion de caractères) → segs.json ; `align2.py` corrige avec Whisper.
+2. `elrender.py <date_nom>.mp3` : rend la vidéo + musique + bruitages calés sur les durées de la voix (bed).
+3. `final.py <date_nom>` : pose la voix sur le bed (volume -19,4 LUFS), contrôle chaque scène par transcription.
+
+## Flow ElevenLabs wtW2nY0ABzNrYWNdg2aJ — générations de décembre
+2026-12-01 9E2yku3QSBItbAl7l74F · 12-02 P6gPaXVIMvVXBQQjLQsG · 12-03 CaGy3VZSjdRU9PnHhmnR · 12-04 DCDMoZLo15aCZjLPf5iA
+12-07 gWce3mLl4TL9QKeXKr1Y · 12-08 jWu1CnFjqmbenhdMgdrR · 12-09 Ezb037KhufC58zHOQ8HN · 12-10 tREIHLqFw8uMKAD9BSde
+12-11 0lnoBelslfIzmtm5dTKj · 12-14 1Bdb1AHTxxjLe8Zm93PN · 12-15 rxtSZHl07JJTZshZwes7 · 12-16 mcbMusdroR3haKc6O4Og
+12-17 FxHI2gdcc88WiDb8JhhE · 12-18 DoJUXZUheUHxejoZseSy · 12-21 seNCZIeTmzyBDV2syMF4 · 12-22 QMPg8N3hpVcSo5RH23KI
+12-23 CwRwEEsUPMBXs99U0n6Y · 12-28 ZGK7f8i1Yh5pxfO18aIG · 12-29 1epDxZtuqaiIaicN4utt · 12-30 GrBc2kTwIlxPlrKmAKgr
+
+Déjà montées et en ligne dans Metricool : 01, 02, 03, 04, 08, 11, 14, 15, 18. Reste : 07, 09, 10, 16, 17, 21, 22, 23, 28, 29, 30.
