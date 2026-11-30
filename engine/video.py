@@ -69,7 +69,10 @@ def paste_scaled(frame, ov, cx, top, s, alpha=1.0):
     frame.alpha_composite(ov, (int(cx - ov.width / 2), int(top + (1 - s) * ov.height / 2)))
 
 
-def build(spec_path, outdir):
+def build(spec_path, outdir, voice_durs=None):
+    """voice_durs : durées (s) des voix externes (ElevenLabs), une par scène parlée.
+    Dans ce cas, la vidéo est rendue sans voix (musique + bruitages seulement, musique déjà baissée
+    là où la voix parlera) et le plan de pose de la voix est écrit dans plan.json."""
     spec = json.load(open(spec_path)); os.makedirs(outdir, exist_ok=True)
     slides = spec["slides"]; n_sl = len(slides)
     bases = []
@@ -78,6 +81,7 @@ def build(spec_path, outdir):
 
     # ---- chronologie : segments (début, durée, écran, sous-titre | nombre) + voix + bruitages
     segs, voice, events, t = [], [], [], 0.0
+    plan, vi = [], 0
     shown = set()
     for sc in spec["scenes"]:
         sl = sc["slide"]
@@ -91,7 +95,11 @@ def build(spec_path, outdir):
             for c in range(sc["countdown"], 0, -1):
                 segs.append((t, 1.0, sl, ("num", c))); events.append((t, "tick")); t += 1.0
             voice.append(np.zeros(int(audio.SR * sc["countdown"]), np.float32)); continue
-        v = audio.tts(sc["say"]); pad = np.zeros(int(audio.SR * 0.25), np.float32)
+        if voice_durs is not None:
+            v = np.full(int(audio.SR * voice_durs[vi]), 0.1, np.float32); plan.append(round(t, 3)); vi += 1
+        else:
+            v = audio.tts(sc["say"])
+        pad = np.zeros(int(audio.SR * 0.25), np.float32)
         seg = np.concatenate([v, pad]); voice.append(seg); total = len(seg) / audio.SR
         parts = chunks(sc.get("sub", sc["say"])); wts = [len(x) for x in parts]; acc = 0.0
         for k, ptxt in enumerate(parts):
@@ -142,7 +150,10 @@ def build(spec_path, outdir):
     assert ff.returncode == 0
 
     # ---- audio + assemblage
-    mixw = f"{outdir}/mix.wav"; sf.write(mixw, audio.mix(voice, events, spec.get("music", 0) % 3, total), audio.SR)
+    mixw = f"{outdir}/mix.wav"
+    sf.write(mixw, audio.mix(voice, events, spec.get("music", 0) % 3, total, external=voice_durs is not None), audio.SR)
+    if voice_durs is not None:
+        json.dump({"starts": plan, "total": round(total, 3)}, open(f"{outdir}/plan.json", "w"))
     final = f"{outdir}/{spec['name']}.mp4"; tmp = final[:-4] + ".part.mp4"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", silent, "-i", mixw, "-map", "0:v", "-map", "1:a",
                     "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest", tmp], check=True)

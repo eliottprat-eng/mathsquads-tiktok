@@ -149,7 +149,7 @@ def sfx(name):
     raise KeyError(name)
 
 
-def mix(voice, events, music_idx, total):
+def mix(voice, events, music_idx, total, external=False):
     """voice : piste voix complète ; events : [(t, nom_sfx)] ; renvoie le mix final."""
     n = int(total * SR)
     v = np.zeros(n, np.float32); v[: min(n, len(voice))] = voice[:n]
@@ -162,6 +162,8 @@ def mix(voice, events, music_idx, total):
     env = np.convolve(np.abs(v), np.ones(int(0.12 * SR)) / int(0.12 * SR), mode="same")
     duck = 1 - 0.55 * np.clip(env / 0.04, 0, 1)
     fade = np.minimum(1, np.arange(n) / (0.8 * SR)) * np.minimum(1, (n - np.arange(n)) / (1.2 * SR))
-    out = v + fx + 0.35 * m * duck * fade
+    # voix externe : v n'est qu'un repère pour baisser la musique, la vraie voix est posée ensuite
+    out = (0 if external else v) + fx + 0.35 * m * duck * fade
     peak = np.max(np.abs(out))
+    if external: return out.astype(np.float32)
     return (out / peak * 0.95 if peak > 0.95 else out).astype(np.float32)
