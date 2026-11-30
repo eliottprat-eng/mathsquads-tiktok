@@ -1,15 +1,15 @@
 """Alignement guidé par la transcription : chaque bloc de parole est transcrit (Whisper),
 puis on répartit les blocs entre les scènes pour que le texte de chaque scène colle au mieux."""
 import json, sys, subprocess, numpy as np, difflib
-sys.path.insert(0, '/home/claude'); sys.path.insert(0, '/home/claude/el')
+from cfg import WORK, SEGS, posts
 import asrcheck as A
 from align import scene_texts
 import runpy
 SR = 16000
 def run(key):
-    P = {p['name']: p for p in runpy.run_path('/home/claude/mathsquads-tiktok/posts/2026-12.py')['POSTS']}
+    P = posts()
     texts = [A.norm(t) for t in scene_texts(P[key[11:]])]
-    raw = subprocess.run(['ffmpeg','-v','error','-i',f'/home/claude/el/voices/{key}.mp3','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout
+    raw = subprocess.run(['ffmpeg','-v','error','-i',f'{WORK}/voices/{key}.mp3','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout
     x = np.frombuffer(raw, np.float32); hop = 160; k = len(x)//hop
     db = 20*np.log10(np.sqrt((x[:k*hop].reshape(k,hop)**2).mean(1)+1e-12)); act = db > max(db.max()-38, -55)
     sp, i = [], 0
@@ -42,8 +42,8 @@ def run(key):
         print(f'  {r:.2f}  {" ".join(sum(words[i:j], []))[:90]}')
     return segs
 if __name__ == '__main__':
-    S = json.load(open('/home/claude/el/segs.json'))
+    S = json.load(open(SEGS))
     for key in sys.argv[1:]:
-        print(key); segs = run(key); print('  avant', [tuple(s) for s in S[key+'.mp3']]); print('  après', segs)
+        print(key); segs = run(key); print('  après', segs)
         S[key+'.mp3'] = segs
-    json.dump(S, open('/home/claude/el/segs.json', 'w'))
+    json.dump(S, open(SEGS, 'w'))

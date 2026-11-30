@@ -2,7 +2,8 @@
 Choisit K-1 pauses parmi les pauses détectées : proches de la position attendue (proportion de caractères)
 et de préférence longues / après ponctuation forte."""
 import json, sys, runpy
-sys.path.insert(0, '/home/claude/mathsquads-tiktok/engine')
+from cfg import WORK, SEGS, posts
+import cfg
 from build import CTA
 
 def scene_texts(post):
@@ -37,8 +38,8 @@ def align(texts, sp):
     return segs, exp, [gaps[c] for c in cuts]
 
 if __name__ == '__main__':
-    P = {p['name']: p for p in runpy.run_path('/home/claude/mathsquads-tiktok/posts/2026-12.py')['POSTS']}
-    D = json.load(open('/home/claude/el/sp.json')); res = {}
+    P = posts()
+    D = json.load(open(f'{WORK}/sp.json')); res = {}
     for f, d in D.items():
         name = f[11:-4]; texts = scene_texts(P[name])
         segs, exp, gp = align(texts, d['sp'])
@@ -46,4 +47,4 @@ if __name__ == '__main__':
         print(f, [f"{a:.2f}-{b:.2f}" for a, b in segs])
         print('   attendu', [round(x,1) for x in exp], 'pauses', [(round(a,2), round(b,2)) for a,b in gp])
         for t,(a,b) in zip(texts, segs): print(f'   {b-a:5.2f}s {len(t):4d}c  {t[:50]}')
-    json.dump(res, open('/home/claude/el/segs.json', 'w'))
+    json.dump(res, open(SEGS, 'w'))
