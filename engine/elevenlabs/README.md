@@ -20,4 +20,4 @@
 12-17 FxHI2gdcc88WiDb8JhhE · 12-18 DoJUXZUheUHxejoZseSy · 12-21 seNCZIeTmzyBDV2syMF4 · 12-22 QMPg8N3hpVcSo5RH23KI
 12-23 CwRwEEsUPMBXs99U0n6Y · 12-28 ZGK7f8i1Yh5pxfO18aIG · 12-29 1epDxZtuqaiIaicN4utt · 12-30 GrBc2kTwIlxPlrKmAKgr
 
-Déjà montées et en ligne dans Metricool : 01, 02, 03, 04, 08, 11, 14, 15, 18. Reste : 07, 09, 10, 16, 17, 21, 22, 23, 28, 29, 30.
+Décembre complet : les 20 vidéos ont la voix ElevenLabs dans Metricool (30/11/2026).
