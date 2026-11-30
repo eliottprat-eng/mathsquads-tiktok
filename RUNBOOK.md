@@ -61,11 +61,11 @@ Envoyer à l'utilisateur un récapitulatif court : nombre de posts programmés, 
 
 Les vidéos sont d'abord programmées avec la voix intégrée (Kokoro, étapes 3-4) : **le mois n'est jamais vide**. On remplace ensuite la voix par ElevenLabs (offre gratuite, 10 000 crédits/mois ≈ 20 vidéos) dès que les crédits le permettent. Détails techniques : `engine/elevenlabs/README.md`.
 
-### 6a. Décider quand
-- `account_get_usage` (connecteur ElevenLabs) : crédits restants = `character_limit − character_count`, date de recharge = `next_character_count_reset_unix`.
-- Coût du mois cible : `MSQ_EL_WORK=~/el python3 engine/elevenlabs/prompts.py <les dates du mois dans posts/CALENDRIER.md>` (le total s'affiche, ≈ 1 crédit par caractère).
-- Si les crédits restants suffisent → faire 6b tout de suite.
-- Sinon → **ne rien générer** et créer une tâche programmée ponctuelle nommée « Voix ElevenLabs AAAA-MM » à la date de recharge + 30 min (Europe/Paris), avec ce prompt : « Projet MathSquads TikTok : clone eliottprat-eng/mathsquads-tiktok, lis RUNBOOK.md et fais l'étape 6b puis 6c pour le mois AAAA-MM. » Avant de la créer, `list_triggers` : s'il en existe déjà une active du même nom, ne pas la dupliquer.
+### 6a. Qui fait quoi, et quand
+- La tâche mensuelle du 25 (étapes 1 à 5) **ne touche pas aux voix ElevenLabs** (elle n'a pas le connecteur). Elle programme tout en voix intégrée.
+- Une **tâche ponctuelle « Voix ElevenLabs »** se déclenche à chaque recharge des crédits (+30 min) et fait 6b puis 6c, puis **reprogramme elle-même la suivante** (6d). C'est une chaîne : il y en a toujours exactement une d'active.
+- Vidéos à traiter : `getScheduledPosts` (marque 8353687, Europe/Paris) de demain à J+45 ; garder les posts TikTok dont la légende ne contient pas « elevenlabs.io », par date croissante ; retrouver leur sujet via `posts/CALENDRIER.md` (clé `date_nom`).
+- Crédits : `account_get_usage` → restants = `character_limit − character_count` ; coût = `MSQ_EL_WORK=~/el python3 engine/elevenlabs/prompts.py <date_nom ...>`. Traiter les vidéos dans l'ordre des dates tant que les crédits suffisent (garder ~50 crédits de marge).
 
 ### 6b. Générer les voix
 - `bash engine/setup.sh && bash engine/elevenlabs/setup_el.sh`.
@@ -86,3 +86,12 @@ Les vidéos sont d'abord programmées avec la voix intégrée (Kokoro, étapes 3
 - Copier `~/el/final/*.mp4` dans `media/AAAA-MM-el/`, commit + push, liens figés sur le SHA.
 - `getScheduledPosts` sur le mois, puis `updateScheduledPost` pour chaque vidéo (id + uuid, même date, même titre, `tiktokData` complet repris) avec le nouveau lien et la légende augmentée de « 🎙️ Voix : elevenlabs.io » avant les hashtags (**obligatoire** avec l'offre gratuite).
 - Récap à l'utilisateur : nombre de vidéos passées en voix ElevenLabs, celles restées en voix intégrée, prochaine date de recharge des crédits.
+
+### 6d. Reprogrammer la prochaine tâche « Voix ElevenLabs »
+À faire **dès la fin de 6b** (avant d'attendre les MP3 : l'utilisateur peut ne répondre que plus tard) :
+- `account_get_usage` → `next_character_count_reset_unix` → date de recharge, convertie en Europe/Paris, + 30 min.
+- `list_triggers` : s'il existe déjà une tâche active nommée « Voix ElevenLabs — MathSquads » avec une date future, ne rien créer. Sinon `create_trigger` avec `name` = « Voix ElevenLabs — MathSquads », `run_once_at` = cette date (format `AAAA-MM-JJTHH:MM:00[Europe/Paris]`), `initiation` = `human_schedule`, notifications push, et pour `prompt` le texte ci-dessous, mot pour mot.
+
+Prompt de la tâche « Voix ElevenLabs — MathSquads » :
+
+> Tu gères le compte TikTok @mathsquads.fr de MathSquads. Attache le dépôt GitHub eliottprat-eng/mathsquads-tiktok avec un accès en écriture (push), clone-le, lis RUNBOOK.md et fais l'étape 6 en entier, dans l'ordre : 6a (choisir les vidéos programmées pas encore en voix ElevenLabs et vérifier les crédits), 6b (générer les voix), 6d (reprogrammer la prochaine tâche « Voix ElevenLabs — MathSquads », sans doublon), puis 6c (envoyer à l'utilisateur les liens des MP3 à télécharger, attendre qu'il les renvoie dans cette conversation, monter les vidéos et mettre à jour Metricool). S'il n'y a aucune vidéo à traiter ou pas assez de crédits, fais quand même 6d et préviens l'utilisateur en une phrase. Si le connecteur ElevenLabs ou Metricool manque, préviens l'utilisateur de ce qu'il doit reconnecter. Ne contourne jamais le blocage réseau des fichiers ElevenLabs : c'est l'utilisateur qui télécharge les MP3.
