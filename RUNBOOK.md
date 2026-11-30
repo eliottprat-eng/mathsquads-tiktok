@@ -55,4 +55,34 @@ Ensuite, `getScheduledPosts` sur le mois doit renvoyer exactement 20 posts TikTo
 
 ## 5. Prévenir
 
-Envoyer à l'utilisateur un récapitulatif court : nombre de posts programmés, liste « date : sujet », et tout problème rencontré. Rappeler qu'il peut supprimer un post dans Metricool → Planification.
+Envoyer à l'utilisateur un récapitulatif court : nombre de posts programmés, liste « date : sujet », **date de la dernière vidéo programmée** (= date à laquelle on n'aurait plus de contenu), état des voix ElevenLabs (étape 6), et tout problème rencontré. Rappeler qu'il peut supprimer un post dans Metricool → Planification.
+
+## 6. Voix ElevenLabs (voix « naturelle »)
+
+Les vidéos sont d'abord programmées avec la voix intégrée (Kokoro, étapes 3-4) : **le mois n'est jamais vide**. On remplace ensuite la voix par ElevenLabs (offre gratuite, 10 000 crédits/mois ≈ 20 vidéos) dès que les crédits le permettent. Détails techniques : `engine/elevenlabs/README.md`.
+
+### 6a. Décider quand
+- `account_get_usage` (connecteur ElevenLabs) : crédits restants = `character_limit − character_count`, date de recharge = `next_character_count_reset_unix`.
+- Coût du mois cible : `MSQ_EL_WORK=~/el python3 engine/elevenlabs/prompts.py <les dates du mois dans posts/CALENDRIER.md>` (le total s'affiche, ≈ 1 crédit par caractère).
+- Si les crédits restants suffisent → faire 6b tout de suite.
+- Sinon → **ne rien générer** et créer une tâche programmée ponctuelle nommée « Voix ElevenLabs AAAA-MM » à la date de recharge + 30 min (Europe/Paris), avec ce prompt : « Projet MathSquads TikTok : clone eliottprat-eng/mathsquads-tiktok, lis RUNBOOK.md et fais l'étape 6b puis 6c pour le mois AAAA-MM. » Avant de la créer, `list_triggers` : s'il en existe déjà une active du même nom, ne pas la dupliquer.
+
+### 6b. Générer les voix
+- `bash engine/setup.sh && bash engine/elevenlabs/setup_el.sh`.
+- Créer un flow (`creative_create_flow`, nom « MathSquads AAAA-MM ») et, pour chaque vidéo du mois (de la plus proche à la plus lointaine, tant qu'il reste des crédits) : `creative_generate_speech` avec `prompt` = le texte donné par prompts.py, `model_id` = `eleven_v4`, `voice_id` = `3Tp5mYhT9wrfnry9pzvV` (Hugo), `generations_count` = 1, ce `flow_id`.
+- **Par groupes de 3 maximum**, puis attendre ~70 s (`sleep 70`) avant le groupe suivant : au-delà, l'offre gratuite fait échouer les générations (non facturées). Ne jamais relancer une génération réussie.
+- Après le dernier groupe, `creative_get_generations` (4 ids max par appel) : vérifier `completed` (relancer une seule fois celles en `failed`) et récupérer les liens `full_res_url`.
+- Noter les generation_id dans `engine/elevenlabs/README.md` (section du mois), commit + push.
+
+### 6c. Faire télécharger les MP3 par l'utilisateur, puis monter
+- Le serveur de travail ne peut pas télécharger les fichiers ElevenLabs : **ne pas chercher à contourner** (ni GitHub Actions ni autre). Envoyer à l'utilisateur (SendUserMessage + notification) la liste « date — sujet : [lien] » et lui demander de télécharger les MP3 et de les renvoyer **dans cette conversation**, sans les renommer. Les liens expirent à minuit ; s'il revient plus tard, refaire `creative_get_generations` pour avoir des liens neufs.
+- Quand les MP3 arrivent :
+  ```bash
+  export MSQ_EL_WORK=~/el; cd engine/elevenlabs
+  python3 identify.py <date_nom ...> -- /mnt/user-data/uploads/*.mp3   # range chaque MP3 sous ~/el/voices/<date_nom>.mp3
+  python3 make_videos.py <date_nom ...>                                 # découpage, fond, voix, contrôle → ~/el/final/
+  ```
+  Relire les lignes ⚠ : une transcription approximative des maths (« cinqx », « matsquads ») est normale ; un bout de phrase de la scène suivante ou manquant = corriger la coupure dans `~/el/segs.json` (pauses données par la transcription par bloc) puis relancer `elrender.py` + `final.py` pour cette vidéo.
+- Copier `~/el/final/*.mp4` dans `media/AAAA-MM-el/`, commit + push, liens figés sur le SHA.
+- `getScheduledPosts` sur le mois, puis `updateScheduledPost` pour chaque vidéo (id + uuid, même date, même titre, `tiktokData` complet repris) avec le nouveau lien et la légende augmentée de « 🎙️ Voix : elevenlabs.io » avant les hashtags (**obligatoire** avec l'offre gratuite).
+- Récap à l'utilisateur : nombre de vidéos passées en voix ElevenLabs, celles restées en voix intégrée, prochaine date de recharge des crédits.
