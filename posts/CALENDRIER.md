@@ -38,3 +38,13 @@ Rythme : lundi→vendredi à 18 h 30, hors jours fériés / 24, 25 et 31 décemb
 - 2027-01-13 : puissance-zero
 - 2027-01-14 : angles-triangle
 - 2027-01-15 : feuille-pliee-10-fois
+- 2027-01-18 : division-fractions
+- 2027-01-19 : distributivite-oubli
+- 2027-01-20 : produit-nul
+- 2027-01-21 : somme-moities-infinie
+- 2027-01-22 : ln-somme
+- 2027-01-25 : suite-arithmetique-100e
+- 2027-01-26 : aire-perimetre-cercle
+- 2027-01-27 : equation-droite-2-points
+- 2027-01-28 : combinaisons-delegues
+- 2027-01-29 : escargot-puits
