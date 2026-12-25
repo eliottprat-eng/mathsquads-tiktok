@@ -39,3 +39,15 @@
 - 2026-12-28 · feuille-pliee-10-fois — Tu plies une feuille 10 fois : combien d'épaisseurs ? 📄
 - 2026-12-29 · inequation-sens — −2x > 6 donc x > −3 ? 🚨 La règle que tout le monde oublie
 - 2026-12-30 · 2027-nombre-premier — 2027 est-il un nombre premier ? 🎆 Le défi de la nouvelle année
+
+## 2027-01
+- 2027-01-18 · division-fractions — 3/4 ÷ 1/2 = 3/8 ? 🤔 Le réflexe à avoir pour le brevet blanc
+- 2027-01-19 · distributivite-oubli — 2(x + 5) = 2x + 5 ? L'oubli qui coûte des points à chaque contrôle 😬
+- 2027-01-20 · produit-nul — Résoudre (x − 2)(x + 3) = 0 sans rien développer ⚡ Enregistre pour le bac blanc !
+- 2027-01-21 · somme-moities-infinie — On additionne une infinité de nombres… et on trouve 2 ?! 🤯
+- 2027-01-22 · ln-somme — ln(a + b) = ln a + ln b ? 🚫 La faute qui fait bondir les correcteurs
+- 2027-01-25 · suite-arithmetique-100e — 3, 7, 11, 15… quel est le 100e nombre ? 🔢 Sans tout écrire !
+- 2027-01-26 · aire-perimetre-cercle — Aire d'un disque : πr² ou 2πr ? 🍕 Ne les confonds plus jamais
+- 2027-01-27 · equation-droite-2-points — L'équation d'une droite qui passe par 2 points, en 2 étapes 📈 Enregistre pour le bac blanc !
+- 2027-01-28 · combinaisons-delegues — 30 élèves, 2 délégués : combien de duos possibles ? 🗳️ Le piège du dénombrement
+- 2027-01-29 · escargot-puits — L'escargot dans le puits : 10 jours ? Presque tout le monde se trompe 🐌
