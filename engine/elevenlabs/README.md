@@ -30,3 +30,4 @@ Décembre complet : les 20 vidéos ont la voix ElevenLabs dans Metricool (30/11/
 01-26 cGfJzpCbWmO5QSLSotTv · 01-27 349xJV9Daiq6iFdHoRxM · 01-28 SQ7Dz9uMqNRmrTjOpmaj · 01-29 ahjgTOwlM0T0ljvWwgC1
 
 Janvier : 20 voix générées le 31/12/2026 (9 657 crédits), MP3 téléchargés automatiquement, vidéos dans media/2027-01-el/. Coupures corrigées à la main : 01-11, 01-12, 01-27.
+Janvier complet : les 20 vidéos ont la voix ElevenLabs dans Metricool (31/12/2026).
