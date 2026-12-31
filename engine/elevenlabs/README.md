@@ -21,3 +21,12 @@
 12-23 CwRwEEsUPMBXs99U0n6Y · 12-28 ZGK7f8i1Yh5pxfO18aIG · 12-29 1epDxZtuqaiIaicN4utt · 12-30 GrBc2kTwIlxPlrKmAKgr
 
 Décembre complet : les 20 vidéos ont la voix ElevenLabs dans Metricool (30/11/2026).
+
+## Flow ElevenLabs L2UZ11UbYZVstWawFN51 (« MathSquads 2027-01 ») — générations de janvier
+2027-01-04 fnyurgu5KG7Spc5VFhgY · 01-05 YwkG3Fd6U65U7rXwTtd4 · 01-06 im8RZt8LSguMWyyACSeF · 01-07 74Fz5W7py9j2S2EVZwhu
+01-08 Rm6nWG6GD2Z6PNeUpwbk · 01-11 dkr9rxdBiewlLGmz6FZn · 01-12 UXEa7dvHIcCTJfrnXHBW · 01-13 RKYX3Wu5npYKHm0GXFto
+01-14 ic7aMCJw9OZHfhItxRGx · 01-15 oWZnUZFb6NHIaHwYGYA0 · 01-18 6FYT21k2vEIUuZUKTP6N · 01-19 y4Ak0Uzn3ltdLVW8AKXu
+01-20 a8riyDEnCLKp8ERbeZfl · 01-21 wyLYqfDppeV0ajp6OX21 · 01-22 nlPTSYhG4iNon8Juw6QS · 01-25 i9OtjlL3lrtypOjmp2Sd
+01-26 cGfJzpCbWmO5QSLSotTv · 01-27 349xJV9Daiq6iFdHoRxM · 01-28 SQ7Dz9uMqNRmrTjOpmaj · 01-29 ahjgTOwlM0T0ljvWwgC1
+
+Janvier : 20 voix générées le 31/12/2026 (9 657 crédits). Montage en attente des MP3 renvoyés par l'utilisateur.
