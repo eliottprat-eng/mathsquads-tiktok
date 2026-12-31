@@ -63,7 +63,7 @@ Les vidéos sont d'abord programmées avec la voix intégrée (Kokoro, étapes 3
 
 ### 6a. Qui fait quoi, et quand
 - La tâche mensuelle du 25 (étapes 1 à 5) **ne touche pas aux voix ElevenLabs** (elle n'a pas le connecteur). Elle programme tout en voix intégrée.
-- Une **tâche ponctuelle « Voix ElevenLabs »** se déclenche à chaque recharge des crédits (+30 min) et fait 6b puis 6c, puis **reprogramme elle-même la suivante** (6d). C'est une chaîne : il y en a toujours exactement une d'active.
+- Une **tâche ponctuelle « Voix ElevenLabs »** se déclenche à chaque recharge des crédits (+30 min) et fait 6b, **reprogramme elle-même la suivante** (6d), puis 6c — sans aucune action de l'utilisateur. C'est une chaîne : il y en a toujours exactement une d'active.
 - Vidéos à traiter : `getScheduledPosts` (marque 8353687, Europe/Paris) de demain à J+45 ; garder les posts TikTok dont la légende ne contient pas « elevenlabs.io », par date croissante ; retrouver leur sujet via `posts/CALENDRIER.md` (clé `date_nom`).
 - Crédits : `account_get_usage` → restants = `character_limit − character_count` ; coût = `MSQ_EL_WORK=~/el python3 engine/elevenlabs/prompts.py <date_nom ...>`. Traiter les vidéos dans l'ordre des dates tant que les crédits suffisent (garder ~50 crédits de marge).
 
@@ -74,18 +74,19 @@ Les vidéos sont d'abord programmées avec la voix intégrée (Kokoro, étapes 3
 - Après le dernier groupe, `creative_get_generations` (4 ids max par appel) : vérifier `completed` (relancer une seule fois celles en `failed`) et récupérer les liens `full_res_url`.
 - Noter les generation_id dans `engine/elevenlabs/README.md` (section du mois), commit + push.
 
-### 6c. Faire télécharger les MP3 par l'utilisateur, puis monter
-- Le serveur de travail ne peut pas télécharger les fichiers ElevenLabs : **ne pas chercher à contourner** (ni GitHub Actions ni autre). Envoyer à l'utilisateur (SendUserMessage + notification) la liste « date — sujet : [lien] » et lui demander de télécharger les MP3 et de les renvoyer **dans cette conversation**, sans les renommer. Les liens expirent à minuit ; s'il revient plus tard, refaire `creative_get_generations` pour avoir des liens neufs.
-- Quand les MP3 arrivent :
+### 6c. Télécharger les MP3, puis monter (100 % automatique)
+- Depuis le 31/12/2026, l'utilisateur a autorisé `elevenlabsusercontent.com` dans le réseau de Claude : **la tâche télécharge elle-même les MP3**, sans rien demander à l'utilisateur.
   ```bash
+  mkdir -p ~/el/dl && curl -sS -f --max-time 60 -o ~/el/dl/<date_nom>.mp3 '<full_res_url>'   # pour chaque vidéo
   export MSQ_EL_WORK=~/el; cd engine/elevenlabs
-  python3 identify.py <date_nom ...> -- /mnt/user-data/uploads/*.mp3   # range chaque MP3 sous ~/el/voices/<date_nom>.mp3
-  python3 make_videos.py <date_nom ...>                                 # découpage, fond, voix, contrôle → ~/el/final/
+  python3 identify.py <date_nom ...> -- ~/el/dl/*.mp3   # contrôle : chaque MP3 doit retomber sur sa propre clé ; range sous ~/el/voices/
+  python3 make_videos.py <date_nom ...>                 # découpage, fond, voix, contrôle → ~/el/final/
   ```
   Relire les lignes ⚠ : une transcription approximative des maths (« cinqx », « matsquads ») est normale ; un bout de phrase de la scène suivante ou manquant = corriger la coupure dans `~/el/segs.json` (pauses données par la transcription par bloc) puis relancer `elrender.py` + `final.py` pour cette vidéo.
-- Copier `~/el/final/*.mp4` dans `media/AAAA-MM-el/`, commit + push, liens figés sur le SHA.
+- **Seulement si le téléchargement est refusé par le réseau** (curl : « CONNECT tunnel failed, response 403 ») : ne pas contourner (ni GitHub Actions ni autre). Prévenir l'utilisateur (notification) qu'il doit réautoriser `elevenlabsusercontent.com` dans claude.ai → Settings → Capabilities, et lui envoyer en secours la liste « date — sujet : [lien] » pour qu'il renvoie les MP3 dans la conversation (les liens expirent à minuit UTC ; s'il revient plus tard, refaire `creative_get_generations`).
+- Copier `~/el/final/*.mp4` dans `media/AAAA-MM-el/`, commit + push, liens figés sur le SHA (vérifier HTTP 200).
 - `getScheduledPosts` sur le mois, puis `updateScheduledPost` pour chaque vidéo (id + uuid, même date, même titre, `tiktokData` complet repris) avec le nouveau lien et la légende augmentée de « 🎙️ Voix : elevenlabs.io » avant les hashtags (**obligatoire** avec l'offre gratuite).
-- Récap à l'utilisateur : nombre de vidéos passées en voix ElevenLabs, celles restées en voix intégrée, prochaine date de recharge des crédits.
+- Récap à l'utilisateur (notification) : nombre de vidéos passées en voix ElevenLabs, celles restées en voix intégrée, prochaine date de recharge des crédits. Aucune action ne lui est demandée.
 
 ### 6d. Reprogrammer la prochaine tâche « Voix ElevenLabs »
 À faire **dès la fin de 6b** (avant d'attendre les MP3 : l'utilisateur peut ne répondre que plus tard) :
@@ -94,4 +95,4 @@ Les vidéos sont d'abord programmées avec la voix intégrée (Kokoro, étapes 3
 
 Prompt de la tâche « Voix ElevenLabs — MathSquads » :
 
-> Tu gères le compte TikTok @mathsquads.fr de MathSquads. Attache le dépôt GitHub eliottprat-eng/mathsquads-tiktok avec un accès en écriture (push), clone-le, lis RUNBOOK.md et fais l'étape 6 en entier, dans l'ordre : 6a (choisir les vidéos programmées pas encore en voix ElevenLabs et vérifier les crédits), 6b (générer les voix), 6d (reprogrammer la prochaine tâche « Voix ElevenLabs — MathSquads », sans doublon), puis 6c (envoyer à l'utilisateur les liens des MP3 à télécharger, attendre qu'il les renvoie dans cette conversation, monter les vidéos et mettre à jour Metricool). S'il n'y a aucune vidéo à traiter ou pas assez de crédits, fais quand même 6d et préviens l'utilisateur en une phrase. Si le connecteur ElevenLabs ou Metricool manque, préviens l'utilisateur de ce qu'il doit reconnecter. Ne contourne jamais le blocage réseau des fichiers ElevenLabs : c'est l'utilisateur qui télécharge les MP3.
+> Tu gères le compte TikTok @mathsquads.fr de MathSquads. Tout doit se faire sans aucune action de l'utilisateur. Attache le dépôt GitHub eliottprat-eng/mathsquads-tiktok avec un accès en écriture (push), clone-le, lis RUNBOOK.md et fais l'étape 6 en entier, dans l'ordre : 6a (choisir les vidéos programmées pas encore en voix ElevenLabs et vérifier les crédits), 6b (générer les voix), 6d (reprogrammer la prochaine tâche « Voix ElevenLabs — MathSquads », sans doublon), puis 6c (télécharger toi-même les MP3 depuis elevenlabsusercontent.com, monter les vidéos, les pousser sur le dépôt et mettre à jour Metricool), et termine par un récapitulatif court envoyé en notification. S'il n'y a aucune vidéo à traiter ou pas assez de crédits, fais quand même 6d et préviens l'utilisateur en une phrase. Si le connecteur ElevenLabs ou Metricool manque, préviens l'utilisateur de ce qu'il doit reconnecter. Si le téléchargement des MP3 est refusé par le réseau, ne le contourne jamais : préviens l'utilisateur qu'il doit réautoriser elevenlabsusercontent.com dans claude.ai → Settings → Capabilities, et envoie-lui en secours les liens des MP3 comme décrit dans RUNBOOK.md (6c).

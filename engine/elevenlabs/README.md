@@ -2,7 +2,7 @@
 
 - Voix : « Hugo – Punchy French Creator » (voice_id 3Tp5mYhT9wrfnry9pzvV), modèle eleven_v4, 1 prise par vidéo.
 - Texte envoyé = les `say` des scènes + phrase de fin (CTA), une scène par ligne ; « Math Squads point com ».
-- Crédits : 10 000 / mois (≈ 1 crédit par caractère, ~450 par vidéo). Recharge le 31 de chaque mois vers 9 h.
+- Crédits : 10 000 / mois (≈ 1 crédit par caractère, ~450 par vidéo). Recharge mensuelle : la date exacte est donnée par `account_get_usage` (`next_character_count_reset_unix`).
 - Offre gratuite : max ~3 voix lancées à la fois (sinon échec, non facturé) → lancer par groupes de 3, attendre ~1 min.
 - Le serveur de travail ne peut PAS télécharger les MP3 (ElevenLabs bloqué) : l'utilisateur télécharge les MP3
   et les envoie dans le chat. On les identifie par leur durée / leur texte.
